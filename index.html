@@ -1,0 +1,684 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow - Task Management</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: #f4f6fb;
+    color: #20243a;
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 240px;
+    background: #171b35;
+    color: white;
+    padding: 30px 20px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    margin-bottom: 45px;
+    color: #7c8cff;
+}
+
+.sidebar h4 {
+    color: #8c91a9;
+    margin: 25px 0 15px;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.nav-item {
+    padding: 13px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    cursor: pointer;
+    color: #c5c9dc;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background: #343b65;
+    color: white;
+}
+
+/* Main */
+.main {
+    flex: 1;
+    padding: 30px;
+    min-width: 0;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    font-size: 27px;
+}
+
+.header p {
+    color: #85899b;
+    margin-top: 5px;
+}
+
+.add-btn {
+    background: #6577f7;
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.add-btn:hover {
+    background: #4c5edc;
+}
+
+/* Dashboard */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    padding: 23px;
+    border-radius: 14px;
+    box-shadow: 0 3px 15px #00000008;
+}
+
+.stat-card p {
+    color: #85899b;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 {
+    font-size: 30px;
+}
+
+/* Tasks */
+.task-section {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+}
+
+.task-toolbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+.search {
+    padding: 12px;
+    border: 1px solid #e0e3ed;
+    border-radius: 8px;
+    min-width: 200px;
+    outline: none;
+}
+
+.filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    padding: 10px 15px;
+    border: none;
+    background: #f0f2f8;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.filter-btn.active {
+    background: #6577f7;
+    color: white;
+}
+
+.task {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 5px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.task-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+}
+
+.task input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.task-info h3 {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.task-info p {
+    color: #8c91a0;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.completed h3 {
+    text-decoration: line-through;
+    color: #aaa;
+}
+
+.priority {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.High {
+    background: #ffe5e5;
+    color: #e74c3c;
+}
+
+.Medium {
+    background: #fff1d6;
+    color: #d58a00;
+}
+
+.Low {
+    background: #e1f8e9;
+    color: #249b53;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+}
+
+.actions button {
+    border: none;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.edit {
+    background: #e9edff;
+    color: #5265e8;
+}
+
+.delete {
+    background: #ffe7e7;
+    color: #e74c3c;
+}
+
+.empty {
+    text-align: center;
+    color: #999;
+    padding: 35px;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0008;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    z-index: 10;
+}
+
+.modal-content {
+    background: white;
+    width: 420px;
+    max-width: 100%;
+    padding: 28px;
+    border-radius: 15px;
+}
+
+.modal-content h2 {
+    margin-bottom: 20px;
+}
+
+.modal-content input,
+.modal-content select,
+.modal-content textarea {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+}
+
+.modal-content textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.modal-buttons button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.save {
+    background: #6577f7;
+    color: white;
+}
+
+.cancel {
+    background: #eee;
+}
+
+@media(max-width: 900px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 650px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 15px;
+    }
+
+    .logo {
+        margin-bottom: 15px;
+    }
+
+    .sidebar h4 {
+        display: none;
+    }
+
+    .nav-item {
+        display: inline-block;
+        padding: 9px;
+    }
+
+    .main {
+        padding: 18px;
+    }
+
+    .task {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <aside class="sidebar">
+        <div class="logo">✦ TaskFlow</div>
+
+        <h4>MENU</h4>
+        <div class="nav-item active" onclick="setFilter('All',this)">▦ Dashboard</div>
+        <div class="nav-item" onclick="setFilter('Pending',this)">◷ My Tasks</div>
+        <div class="nav-item" onclick="setFilter('Completed',this)">✓ Completed</div>
+
+        <h4>WORKSPACE</h4>
+        <div class="nav-item" onclick="openModal()">＋ Add New Task</div>
+    </aside>
+
+    <main class="main">
+
+        <div class="header">
+            <div>
+                <h1>My Dashboard</h1>
+                <p>Manage your work and stay productive.</p>
+            </div>
+
+            <button class="add-btn" onclick="openModal()">+ Add Task</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <p>Total Tasks</p>
+                <h2 id="total">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Completed</p>
+                <h2 id="completed">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Pending</p>
+                <h2 id="pending">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>High Priority</p>
+                <h2 id="high">0</h2>
+            </div>
+        </div>
+
+        <section class="task-section">
+
+            <h2>My Tasks</h2>
+
+            <div class="task-toolbar">
+
+                <input
+                    type="text"
+                    class="search"
+                    id="search"
+                    placeholder="🔍 Search tasks..."
+                    oninput="renderTasks()"
+                >
+
+                <div class="filters">
+                    <button class="filter-btn active"
+                        onclick="setFilter('All',this)">All</button>
+
+                    <button class="filter-btn"
+                        onclick="setFilter('Pending',this)">Pending</button>
+
+                    <button class="filter-btn"
+                        onclick="setFilter('Completed',this)">Completed</button>
+                </div>
+            </div>
+
+            <div id="taskList"></div>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal" id="modal">
+
+    <div class="modal-content">
+
+        <h2 id="modalTitle">Create New Task</h2>
+
+        <input type="text" id="taskTitle"
+            placeholder="Enter task title">
+
+        <textarea id="taskDescription"
+            placeholder="Task description"></textarea>
+
+        <select id="taskPriority">
+            <option value="High">High Priority</option>
+            <option value="Medium" selected>Medium Priority</option>
+            <option value="Low">Low Priority</option>
+        </select>
+
+        <input type="date" id="taskDate">
+
+        <div class="modal-buttons">
+            <button class="save" onclick="saveTask()">Save Task</button>
+            <button class="cancel" onclick="closeModal()">Cancel</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+// Load tasks from Local Storage
+let tasks = JSON.parse(localStorage.getItem("taskflow_tasks")) || [];
+
+let currentFilter = "All";
+let editingId = null;
+
+// Save data
+function saveData() {
+    localStorage.setItem("taskflow_tasks", JSON.stringify(tasks));
+}
+
+// Open modal
+function openModal(id = null) {
+
+    editingId = id;
+
+    document.getElementById("modal").style.display = "flex";
+
+    if (id !== null) {
+        const task = tasks.find(t => t.id === id);
+
+        document.getElementById("modalTitle").innerText = "Edit Task";
+        document.getElementById("taskTitle").value = task.title;
+        document.getElementById("taskDescription").value = task.description;
+        document.getElementById("taskPriority").value = task.priority;
+        document.getElementById("taskDate").value = task.date;
+
+    } else {
+        document.getElementById("modalTitle").innerText = "Create New Task";
+        document.getElementById("taskTitle").value = "";
+        document.getElementById("taskDescription").value = "";
+        document.getElementById("taskPriority").value = "Medium";
+        document.getElementById("taskDate").value = "";
+    }
+}
+
+// Close modal
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+}
+
+// Add or Update Task
+function saveTask() {
+
+    const title = document.getElementById("taskTitle").value.trim();
+    const description = document.getElementById("taskDescription").value.trim();
+    const priority = document.getElementById("taskPriority").value;
+    const date = document.getElementById("taskDate").value;
+
+    if (!title) {
+        alert("Please enter a task title!");
+        return;
+    }
+
+    if (editingId !== null) {
+
+        const task = tasks.find(t => t.id === editingId);
+
+        task.title = title;
+        task.description = description;
+        task.priority = priority;
+        task.date = date;
+
+    } else {
+
+        tasks.push({
+            id: Date.now(),
+            title,
+            description,
+            priority,
+            date,
+            completed: false
+        });
+    }
+
+    saveData();
+    closeModal();
+    renderTasks();
+}
+
+// Delete Task
+function deleteTask(id) {
+
+    if (confirm("Are you sure you want to delete this task?")) {
+        tasks = tasks.filter(t => t.id !== id);
+        saveData();
+        renderTasks();
+    }
+}
+
+// Complete Task
+function toggleTask(id) {
+
+    const task = tasks.find(t => t.id === id);
+    task.completed = !task.completed;
+
+    saveData();
+    renderTasks();
+}
+
+// Filter Tasks
+function setFilter(filter, element) {
+
+    currentFilter = filter;
+
+    document.querySelectorAll(".filter-btn, .nav-item")
+        .forEach(btn => btn.classList.remove("active"));
+
+    element.classList.add("active");
+
+    renderTasks();
+}
+
+// Dashboard
+function updateDashboard() {
+
+    document.getElementById("total").innerText = tasks.length;
+
+    document.getElementById("completed").innerText =
+        tasks.filter(t => t.completed).length;
+
+    document.getElementById("pending").innerText =
+        tasks.filter(t => !t.completed).length;
+
+    document.getElementById("high").innerText =
+        tasks.filter(t => t.priority === "High" && !t.completed).length;
+}
+
+// Display Tasks
+function renderTasks() {
+
+    const list = document.getElementById("taskList");
+    const search = document.getElementById("search").value.toLowerCase();
+
+    updateDashboard();
+
+    let filtered = tasks.filter(task => {
+
+        const matchesSearch =
+            task.title.toLowerCase().includes(search) ||
+            task.description.toLowerCase().includes(search);
+
+        const matchesFilter =
+            currentFilter === "All" ||
+            (currentFilter === "Pending" && !task.completed) ||
+            (currentFilter === "Completed" && task.completed);
+
+        return matchesSearch && matchesFilter;
+    });
+
+    list.innerHTML = "";
+
+    if (filtered.length === 0) {
+        list.innerHTML = '<div class="empty">No tasks found. Add a new task!</div>';
+        return;
+    }
+
+    filtered.forEach(task => {
+
+        const div = document.createElement("div");
+        div.className = "task";
+
+        const left = document.createElement("div");
+        left.className = "task-left";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.addEventListener("change", () => toggleTask(task.id));
+
+        const info = document.createElement("div");
+        info.className = "task-info" + (task.completed ? " completed" : "");
+
+        const title = document.createElement("h3");
+        title.textContent = task.title;
+
+        const description = document.createElement("p");
+        description.textContent =
+            task.description + (task.date ? " | Due: " + task.date : "");
+
+        const priority = document.createElement("span");
+        priority.className = "priority " + task.priority;
+        priority.textContent = task.priority;
+
+        info.append(title, description, priority);
+        left.append(checkbox, info);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const editBtn = document.createElement("button");
+        editBtn.className = "edit";
+        editBtn.textContent = "Edit";
+        editBtn.onclick = () => openModal(task.id);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "delete";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.onclick = () => deleteTask(task.id);
+
+        actions.append(editBtn, deleteBtn);
+        div.append(left, actions);
+
+        list.appendChild(div);
+    });
+}
+
+// Initial load
+renderTasks();
+
+</script>
+
+</body>
+</html>
